@@ -1,0 +1,33 @@
+services:
+  app:
+    image: maven:3-eclipse-temurin-26
+    working_dir: /workspace
+    volumes:
+      - ./JournalApp:/workspace:Z
+      - maven-cache:/root/.m2
+    ports:
+      - "8081:8080"
+      - "5005:5005"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/journalling-adventure
+      - SPRING_DATASOURCE_USERNAME=username
+      - SPRING_DATASOURCE_PASSWORD=supersecurepassword
+    depends_on:
+      - db
+    command: >
+      mvn -DskipTests spring-boot:run -Dspring-boot.run.jvmArguments="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+
+  db:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=journalling-adventure
+      - POSTGRES_USER=username
+      - POSTGRES_PASSWORD=supersecurepassword
+    volumes:
+      - postgres-data:/var/lib/postgresql/data:Z
+
+volumes:
+  maven-cache:
+  postgres-data:
